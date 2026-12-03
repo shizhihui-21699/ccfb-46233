@@ -1,0 +1,19 @@
+{
+  "cargoes": [
+    {"un": "UN2014", "quantity_kg": 100},
+    {"un": "UN1361", "quantity_kg": 50},
+    {"un": "UN1203", "quantity_kg": 30, "packing": "limited"},
+    {"un": "UN1845", "quantity_kg": 20, "packing": "excepted", "packages": 40}
+  ],
+  "vehicle": {
+    "plate": "京A-DG002",
+    "approvals": ["OX", "FL", "AT"],
+    "classes_allowed": ["3", "4", "5", "9"],
+    "max_load_kg": 8000
+  },
+  "escort": {
+    "name": "李押运",
+    "qual_classes": ["3", "4", "5", "9"],
+    "specials": []
+  }
+}

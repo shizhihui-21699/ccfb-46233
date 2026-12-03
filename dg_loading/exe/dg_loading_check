@@ -1,0 +1,123 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "json"
+require_relative "../lib/dg_loading"
+
+module DgLoading
+  # 命令行入口：
+  #   dg_loading_check --demo                 # 内置示例（含一对隔离1货物）
+  #   dg_loading_check payload.json           # 从文件读录入
+  #   cat payload.json | dg_loading_check -   # 标准输入
+  #   加 --json 只输出机器可读 JSON
+  class CLI
+    def self.run(argv)
+      new.run(argv)
+    end
+
+    def run(argv)
+      json_only = argv.delete("--json")
+      source = argv.first
+
+      payload =
+        if source.nil? || source == "--demo"
+          demo_payload
+        elsif source == "-"
+          JSON.parse($stdin.read)
+        else
+          JSON.parse(File.read(source))
+        end
+
+      report = LoadingValidator.new.validate(payload)
+      puts JSON.pretty_generate(report.to_h) if json_only
+      print_human(report) unless json_only
+      # fail 才退出 1；pass 与 pass_with_conditions（附条件可装车）均为 0
+      report.status == "fail" ? 1 : 0
+    rescue JSON::ParserError => e
+      warn "输入 JSON 解析失败: #{e.message}"
+      2
+    rescue DgLoading::InputError, DgLoading::DataError => e
+      warn "校验中断: #{e.message}"
+      2
+    end
+
+    private
+
+    def print_human(report)
+      puts "=" * 68
+      puts "装车配载校验报告    结论: #{status_text(report.status)}"
+      puts "=" * 68
+
+      ex = report.exemption
+      if ex
+        puts "[豁免点数] 普通包装点数 #{ex.points}/#{ex.point_limit}"
+        ex.point_breakdown.each do |b|
+          if b[:coefficient]
+            puts "    第#{b[:index]}行 #{b[:un]} TC#{b[:transport_category]} " \
+                 "#{b[:quantity_kg]}kg x #{b[:coefficient]} = #{b[:points]}点"
+          elsif b[:packing] == "limited"
+            puts "    第#{b[:index]}行 #{b[:un]} 限量包装 毛重#{b[:gross_mass_kg]}kg（不计点）"
+          elsif b[:packing] == "excepted"
+            puts "    第#{b[:index]}行 #{b[:un]} 例外数量 #{b[:packages]}件（不计点）"
+          else
+            puts "    第#{b[:index]}行 #{b[:un]} TC#{b[:transport_category]} 不适用豁免"
+          end
+        end
+        puts "    限量包装总毛重 #{ex.lq_gross_kg}/#{ex.lq_gross_limit}kg；" \
+             "例外数量包件 #{ex.eq_packages}/#{ex.eq_package_limit}件"
+        puts "    => 小数量豁免#{ex.eligible ? '成立：数字隔离与专项资质要求可放宽（禁止同车不放宽）' : '不成立'}"
+      end
+
+      print_section("隔离判定明细", report.segregation_findings) do |f|
+        tag = f.relaxed ? "（已放宽->可同车）" : ""
+        "  第#{f[:index_a]}行 #{f[:un_a]} <-> 第#{f[:index_b]}行 #{f[:un_b]} : " \
+          "#{f[:label]}#{tag} [#{f[:matched_by]}]"
+      end
+
+      print_section("硬性违规（禁止装车）", report.violations) { |f| "  [#{f.code}] #{f.message}" }
+      print_section("配载条件（可同车但须落实）", report.conditions) { |f| "  [#{f.code}] #{f.message}" }
+      print_section("豁免放宽提示", report.relaxed_notices) { |f| "  [#{f.code}] #{f.message}" }
+
+      puts "-" * 68
+      puts report.summary[:verdict]
+    end
+
+    def print_section(title, list)
+      return if list.empty?
+
+      puts "[#{title}]"
+      list.each { |x| puts yield(x) }
+    end
+
+    def status_text(status)
+      {
+        "pass" => "通过",
+        "pass_with_conditions" => "通过（附条件）",
+        "fail" => "不通过"
+      }.fetch(status, status)
+    end
+
+    def demo_payload
+      {
+        cargoes: [
+          {un: "UN1203", quantity_kg: 10},                  # 汽油 3类 TC2 => 200点
+          {un: "UN1789", quantity_kg: 20, packing: "limited"}, # 盐酸 8类 限量（不计点）
+          {un: "UN1950", quantity_kg: 5, packing: "limited"}   # 易燃气雾剂 2.1 限量（不计点）
+        ],
+        vehicle: {
+          plate: "京A-DG001",
+          approvals: %w[FL AT],
+          classes_allowed: %w[2 3 8],
+          max_load_kg: 5000
+        },
+        escort: {
+          name: "王押运",
+          qual_classes: %w[2 3 8],
+          specials: []
+        }
+      }
+    end
+  end
+end
+
+exit(DgLoading::CLI.run(ARGV))

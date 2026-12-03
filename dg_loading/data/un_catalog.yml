@@ -1,0 +1,76 @@
+# UN 编号危险货物目录（简化数据集）
+#
+# 字段说明：
+#   un              联合国编号，含 UN 前缀
+#   name            正式运输名称（中文，简化）
+#   klass           类别（主危险性大类，1-9）
+#   division        项别（第 1 类精确到配装组，如 1.1D；其余与类别相同或带次要危险性）
+#   packing_group   包装类别 I/II/III，无包装类别的货物为 null
+#   transport_category 运输类别 0-4（对应 ADR/JT/T 617 1.1.3.6 列）
+#   lq              限量包装的每包件限值（null 表示不允许按限量运输）
+#   eq              例外数量代码 E0-E5（null 表示不允许按例外数量运输）
+#   seg_keys        隔离判定键：主项别 + 次要危险性项别，隔离表按键的笛卡尔积取最严结果
+#   escort_special  需要押运员专项资质的标注：explosive/radioactive/infectious/toxic_gas/highly_toxic
+#   highly_toxic    是否剧毒化学品（影响押运资质判定）
+#
+# 注意：本目录为教学/演示用简化数据，实际投产须以 JT/T 617.3 附录《道路运输危险货物一览表》
+# （或 ADR 3.2 章 Table A）全量数据为准。
+
+entries:
+  - {un: "UN0004", name: "苦味酸铵，干的或含水质量分数低于10%", klass: "1", division: "1.1D", packing_group: null, transport_category: 1, lq: null, eq: null, seg_keys: ["1.1"], escort_special: ["explosive"]}
+  - {un: "UN0027", name: "黑火药（颗粒状或粉状）", klass: "1", division: "1.1D", packing_group: null, transport_category: 1, lq: null, eq: null, seg_keys: ["1.1"], escort_special: ["explosive"]}
+  - {un: "UN0076", name: "二硝基苯酚，干的或含水低于15%", klass: "1", division: "1.1D", packing_group: null, transport_category: 1, lq: null, eq: null, seg_keys: ["1.1", "6.1"], escort_special: ["explosive", "highly_toxic"], highly_toxic: true}
+  - {un: "UN0161", name: "无烟火药", klass: "1", division: "1.3C", packing_group: null, transport_category: 1, lq: null, eq: null, seg_keys: ["1.3"], escort_special: ["explosive"]}
+  - {un: "UN0012", name: "武器用弹药（空包弹）或枪弹", klass: "1", division: "1.4S", packing_group: null, transport_category: 4, lq: null, eq: null, seg_keys: ["1.4"], escort_special: ["explosive"]}
+  - {un: "UN0197", name: "信号弹药", klass: "1", division: "1.4G", packing_group: null, transport_category: 2, lq: "1kg", eq: null, seg_keys: ["1.4"], escort_special: ["explosive"]}
+  - {un: "UN0336", name: "烟花（1.4G）", klass: "1", division: "1.4G", packing_group: null, transport_category: 2, lq: "1kg", eq: null, seg_keys: ["1.4"], escort_special: ["explosive"]}
+
+  - {un: "UN1005", name: "无水氨（液氨）", klass: "2", division: "2.3(8)", packing_group: null, transport_category: 3, lq: null, eq: null, seg_keys: ["2.3", "8"], escort_special: ["toxic_gas"]}
+  - {un: "UN1050", name: "无水氯化氢", klass: "2", division: "2.3(8)", packing_group: null, transport_category: 2, lq: null, eq: null, seg_keys: ["2.3", "8"], escort_special: ["toxic_gas"]}
+  - {un: "UN1011", name: "丁烷", klass: "2", division: "2.1", packing_group: null, transport_category: 2, lq: "1L", eq: "E1", seg_keys: ["2.1"]}
+  - {un: "UN1950", name: "气雾剂（易燃）", klass: "2", division: "2.1", packing_group: null, transport_category: 2, lq: "1L", eq: "E0", seg_keys: ["2.1"]}
+  - {un: "UN1072", name: "氧气（压缩）", klass: "2", division: "2.2(5.1)", packing_group: null, transport_category: 3, lq: "1L", eq: "E1", seg_keys: ["2.2", "5.1"]}
+  - {un: "UN1066", name: "压缩氮", klass: "2", division: "2.2", packing_group: null, transport_category: 3, lq: "120mL", eq: "E1", seg_keys: ["2.2"]}
+  - {un: "UN1977", name: "液氮", klass: "2", division: "2.2", packing_group: null, transport_category: 3, lq: "120mL", eq: "E1", seg_keys: ["2.2"]}
+
+  - {un: "UN1203", name: "汽油（车用汽油）", klass: "3", division: "3", packing_group: "II", transport_category: 2, lq: "1L", eq: "E2", seg_keys: ["3"]}
+  - {un: "UN1170", name: "乙醇（乙醇溶液）", klass: "3", division: "3", packing_group: "II", transport_category: 2, lq: "1L", eq: "E2", seg_keys: ["3"]}
+  - {un: "UN1230", name: "甲醇", klass: "3", division: "3(6.1)", packing_group: "II", transport_category: 2, lq: "1L", eq: "E2", seg_keys: ["3", "6.1"]}
+  - {un: "UN1993", name: "易燃液体，未另作规定的", klass: "3", division: "3", packing_group: "III", transport_category: 3, lq: "5L", eq: "E1", seg_keys: ["3"]}
+  - {un: "UN1266", name: "香料制品（含易燃液体）", klass: "3", division: "3", packing_group: "III", transport_category: 3, lq: "5L", eq: "E1", seg_keys: ["3"]}
+
+  - {un: "UN1325", name: "有机易燃固体，未另作规定的", klass: "4", division: "4.1", packing_group: "II", transport_category: 2, lq: "1kg", eq: "E2", seg_keys: ["4.1"]}
+  - {un: "UN1944", name: "安全火柴", klass: "4", division: "4.1", packing_group: "III", transport_category: 4, lq: "5kg", eq: "E1", seg_keys: ["4.1"]}
+  - {un: "UN1350", name: "硫磺", klass: "4", division: "4.1", packing_group: "III", transport_category: 3, lq: "5kg", eq: "E1", seg_keys: ["4.1"]}
+  - {un: "UN1868", name: "十硼烷", klass: "4", division: "4.1(6.1)", packing_group: "II", transport_category: 2, lq: "1kg", eq: "E2", seg_keys: ["4.1", "6.1"]}
+  - {un: "UN1361", name: "碳（来源于动物或植物）", klass: "4", division: "4.2", packing_group: "III", transport_category: 3, lq: "5kg", eq: "E1", seg_keys: ["4.2"]}
+  - {un: "UN1394", name: "碳化铝", klass: "4", division: "4.3", packing_group: "I", transport_category: 1, lq: null, eq: null, seg_keys: ["4.3"]}
+  - {un: "UN1402", name: "碳化钙", klass: "4", division: "4.3", packing_group: "II", transport_category: 2, lq: "500g", eq: "E2", seg_keys: ["4.3"]}
+  - {un: "UN3170", name: "铝熔炼副产品（铝灰）", klass: "4", division: "4.3", packing_group: "II", transport_category: 2, lq: "500g", eq: "E2", seg_keys: ["4.3"]}
+
+  - {un: "UN2014", name: "过氧化氢水溶液（过氧化氢含量20%-60%）", klass: "5", division: "5.1(8)", packing_group: "II", transport_category: 2, lq: "1L", eq: "E2", seg_keys: ["5.1", "8"]}
+  - {un: "UN1474", name: "硝酸镁", klass: "5", division: "5.1", packing_group: "III", transport_category: 3, lq: "5kg", eq: "E1", seg_keys: ["5.1"]}
+  - {un: "UN1498", name: "硝酸钠", klass: "5", division: "5.1", packing_group: "III", transport_category: 3, lq: "5kg", eq: "E1", seg_keys: ["5.1"]}
+  - {un: "UN1446", name: "硝酸钡", klass: "5", division: "5.1", packing_group: "II", transport_category: 2, lq: "1kg", eq: "E2", seg_keys: ["5.1"]}
+  - {un: "UN3102", name: "有机过氧化物，B型，固体", klass: "5", division: "5.2", packing_group: null, transport_category: 1, lq: null, eq: null, seg_keys: ["5.2"]}
+  - {un: "UN3110", name: "有机过氧化物，F型，固体", klass: "5", division: "5.2", packing_group: null, transport_category: 2, lq: "500g", eq: "E1", seg_keys: ["5.2"]}
+
+  - {un: "UN1613", name: "氰化氢水溶液（氢氰酸）", klass: "6", division: "6.1", packing_group: "I", transport_category: 1, lq: null, eq: null, seg_keys: ["6.1"], escort_special: ["highly_toxic"], highly_toxic: true}
+  - {un: "UN1098", name: "烯丙醇", klass: "6", division: "6.1(3)", packing_group: "I", transport_category: 2, lq: null, eq: "E0", seg_keys: ["6.1", "3"], escort_special: ["highly_toxic"], highly_toxic: true}
+  - {un: "UN2810", name: "毒性液体，未另作规定的", klass: "6", division: "6.1", packing_group: "III", transport_category: 3, lq: "5L", eq: "E1", seg_keys: ["6.1"]}
+  - {un: "UN2811", name: "毒性固体，未另作规定的", klass: "6", division: "6.1", packing_group: "III", transport_category: 3, lq: "5kg", eq: "E1", seg_keys: ["6.1"]}
+  - {un: "UN1888", name: "氯仿", klass: "6", division: "6.1", packing_group: "III", transport_category: 3, lq: "5L", eq: "E1", seg_keys: ["6.1"]}
+  - {un: "UN2814", name: "感染性物质，对人感染（A类）", klass: "6", division: "6.2", packing_group: "II", transport_category: 2, lq: null, eq: null, seg_keys: ["6.2"], escort_special: ["infectious"]}
+  - {un: "UN3373", name: "生物物质，B类", klass: "6", division: "6.2", packing_group: null, transport_category: 4, lq: null, eq: null, seg_keys: ["6.2"], escort_special: ["infectious"]}
+
+  - {un: "UN2910", name: "放射性物质，例外包件", klass: "7", division: "7", packing_group: null, transport_category: 4, lq: null, eq: null, seg_keys: ["7"], escort_special: ["radioactive"]}
+  - {un: "UN3332", name: "放射性物质，A型包件（非易裂变）", klass: "7", division: "7", packing_group: null, transport_category: 2, lq: null, eq: null, seg_keys: ["7"], escort_special: ["radioactive"]}
+
+  - {un: "UN1789", name: "盐酸", klass: "8", division: "8", packing_group: "II", transport_category: 2, lq: "1L", eq: "E2", seg_keys: ["8"]}
+  - {un: "UN1823", name: "氢氧化钠（固体）", klass: "8", division: "8", packing_group: "II", transport_category: 2, lq: "1kg", eq: "E2", seg_keys: ["8"]}
+  - {un: "UN3264", name: "无机酸性腐蚀性液体，未另作规定的", klass: "8", division: "8", packing_group: "I", transport_category: 1, lq: null, eq: "E0", seg_keys: ["8"]}
+  - {un: "UN2794", name: "蓄电池（湿的，装酸液）", klass: "8", division: "8", packing_group: null, transport_category: 3, lq: "1L", eq: "E1", seg_keys: ["8"]}
+
+  - {un: "UN3082", name: "对环境有害的液态物质，未另作规定的", klass: "9", division: "9", packing_group: "III", transport_category: 3, lq: "5L", eq: "E1", seg_keys: ["9"]}
+  - {un: "UN3480", name: "锂离子电池组", klass: "9", division: "9", packing_group: "II", transport_category: 2, lq: null, eq: "E2", seg_keys: ["9"]}
+  - {un: "UN1845", name: "干冰（固体二氧化碳）", klass: "9", division: "9", packing_group: null, transport_category: 3, lq: null, eq: "E1", seg_keys: ["9"]}

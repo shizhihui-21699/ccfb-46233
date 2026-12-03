@@ -1,0 +1,136 @@
+# 隔离规则表（简化版，依据 JT/T 617.2 / ADR 7.5.11 思路整理）
+#
+# 规则四档：
+#   allow      允许同车，无额外分隔要求
+#   separate_1 隔离1：包件之间保持至少 1 m 间距，或装载于不同隔间/区域
+#   separate_2 隔离2：以完整隔板/独立舱室分隔，间距至少 2 m
+#   forbid     禁止在同一运输单元内运输
+#
+# 查表方式：
+#   1. 两种货物各自携带一个或多个 seg_keys（含次要危险性）；
+#   2. 对两侧 key 做笛卡尔积，逐对查表，取最严结果（forbid > separate_2 > separate_1 > allow）；
+#   3. 精确配对查 pairs（pair 内顺序无关，按 key_rank 归一化）；
+#   4. 查不到精确配对时，按 wildcards 取该 key 对跨大类货物的默认规则；
+#   5. 仍无规则则默认 allow；同一 key 之间默认 allow。
+#
+# 简化假设：第 1 类爆炸品内部按项别给规则，不细分相容性组；
+#           禁止项（forbid）在任何豁免条件下都不放宽。
+
+key_rank: ["1.1", "1.2", "1.3", "1.4", "1.5", "1.6",
+           "2.1", "2.2", "2.3",
+           "3",
+           "4.1", "4.2", "4.3",
+           "5.1", "5.2",
+           "6.1", "6.2",
+           "7", "8", "9"]
+
+pairs:
+  # ---- 第 1 类爆炸品内部 ----
+  - {a: "1.1", b: "1.2", rule: forbid}
+  - {a: "1.1", b: "1.3", rule: forbid}
+  - {a: "1.1", b: "1.5", rule: forbid}
+  - {a: "1.2", b: "1.3", rule: forbid}
+  - {a: "1.2", b: "1.5", rule: forbid}
+  - {a: "1.3", b: "1.5", rule: forbid}
+  - {a: "1.1", b: "1.4", rule: separate_2}
+  - {a: "1.1", b: "1.6", rule: separate_2}
+  - {a: "1.2", b: "1.4", rule: separate_2}
+  - {a: "1.2", b: "1.6", rule: separate_2}
+  - {a: "1.3", b: "1.4", rule: separate_2}
+  - {a: "1.3", b: "1.6", rule: separate_2}
+  - {a: "1.4", b: "1.5", rule: separate_2}
+  - {a: "1.5", b: "1.6", rule: separate_2}
+  - {a: "1.4", b: "1.6", rule: separate_1}
+
+  # ---- 2.1 易燃气体 ----
+  - {a: "2.1", b: "2.3", rule: separate_1}
+  - {a: "2.1", b: "3",   rule: separate_1}
+  - {a: "2.1", b: "4.1", rule: separate_1}
+  - {a: "2.1", b: "4.2", rule: separate_1}
+  - {a: "2.1", b: "4.3", rule: separate_1}
+  - {a: "2.1", b: "5.1", rule: separate_1}
+  - {a: "2.1", b: "5.2", rule: separate_1}
+  - {a: "2.1", b: "6.1", rule: separate_1}
+  - {a: "2.1", b: "6.2", rule: separate_2}
+  - {a: "2.1", b: "7",   rule: separate_2}
+  - {a: "2.1", b: "8",   rule: separate_1}
+
+  # ---- 2.3 毒性气体 ----
+  - {a: "2.3", b: "3",   rule: separate_1}
+  - {a: "2.3", b: "4.1", rule: separate_1}
+  - {a: "2.3", b: "4.2", rule: separate_1}
+  - {a: "2.3", b: "4.3", rule: separate_1}
+  - {a: "2.3", b: "5.1", rule: separate_1}
+  - {a: "2.3", b: "5.2", rule: separate_1}
+  - {a: "2.3", b: "6.1", rule: separate_1}
+  - {a: "2.3", b: "6.2", rule: separate_2}
+  - {a: "2.3", b: "7",   rule: separate_2}
+  - {a: "2.3", b: "8",   rule: separate_1}
+
+  # ---- 3 易燃液体 ----
+  - {a: "3", b: "4.1", rule: separate_1}
+  - {a: "3", b: "4.2", rule: separate_1}
+  - {a: "3", b: "4.3", rule: separate_1}
+  - {a: "3", b: "5.1", rule: separate_1}
+  - {a: "3", b: "5.2", rule: separate_1}
+  - {a: "3", b: "6.1", rule: separate_1}
+  - {a: "3", b: "6.2", rule: separate_2}
+  - {a: "3", b: "7",   rule: separate_2}
+  - {a: "3", b: "8",   rule: separate_1}
+
+  # ---- 4.1/4.2/4.3 易燃固体、自燃、遇水放出易燃气体 ----
+  - {a: "4.1", b: "4.2", rule: separate_1}
+  - {a: "4.1", b: "4.3", rule: separate_1}
+  - {a: "4.2", b: "4.3", rule: separate_1}
+  - {a: "4.1", b: "5.1", rule: separate_1}
+  - {a: "4.2", b: "5.1", rule: forbid}
+  - {a: "4.3", b: "5.1", rule: separate_1}
+  - {a: "4.1", b: "5.2", rule: separate_1}
+  - {a: "4.2", b: "5.2", rule: forbid}
+  - {a: "4.3", b: "5.2", rule: separate_1}
+  - {a: "4.1", b: "6.1", rule: separate_1}
+  - {a: "4.2", b: "6.1", rule: separate_1}
+  - {a: "4.3", b: "6.1", rule: separate_1}
+  - {a: "4.1", b: "6.2", rule: separate_2}
+  - {a: "4.2", b: "6.2", rule: separate_2}
+  - {a: "4.3", b: "6.2", rule: separate_2}
+  - {a: "4.1", b: "7",   rule: separate_2}
+  - {a: "4.2", b: "7",   rule: separate_2}
+  - {a: "4.3", b: "7",   rule: separate_2}
+  - {a: "4.1", b: "8",   rule: separate_1}
+  - {a: "4.2", b: "8",   rule: separate_1}
+  - {a: "4.3", b: "8",   rule: separate_1}
+
+  # ---- 5.1 氧化性物质 / 5.2 有机过氧化物 ----
+  - {a: "5.1", b: "5.2", rule: separate_1}
+  - {a: "5.1", b: "6.1", rule: separate_1}
+  - {a: "5.2", b: "6.1", rule: separate_1}
+  - {a: "5.1", b: "6.2", rule: separate_2}
+  - {a: "5.2", b: "6.2", rule: separate_2}
+  - {a: "5.1", b: "7",   rule: separate_2}
+  - {a: "5.2", b: "7",   rule: separate_2}
+  - {a: "5.1", b: "8",   rule: separate_1}
+  - {a: "5.2", b: "8",   rule: separate_1}
+
+  # ---- 6.1 毒性 / 6.2 感染性 ----
+  - {a: "6.1", b: "6.2", rule: forbid}
+  - {a: "6.1", b: "7",   rule: separate_2}
+  - {a: "6.2", b: "7",   rule: separate_2}
+  - {a: "6.1", b: "8",   rule: separate_1}
+  - {a: "6.2", b: "8",   rule: separate_2}
+  - {a: "6.2", b: "9",   rule: separate_2}
+  - {a: "2.2", b: "6.2", rule: separate_2}
+
+  # ---- 7 放射性 / 8 腐蚀 ----
+  - {a: "7", b: "8", rule: separate_2}
+  - {a: "7", b: "9", rule: separate_2}
+
+# 跨大类默认规则（仅在精确配对缺失、且两个 key 不属于同一大类时生效）
+wildcards:
+  - {key: "1.1", rule: forbid}     # 1.1/1.2/1.3/1.5 项爆炸品禁止与非爆炸品同车
+  - {key: "1.2", rule: forbid}
+  - {key: "1.3", rule: forbid}
+  - {key: "1.5", rule: forbid}
+  - {key: "1.4", rule: separate_2} # 1.4/1.6 项与非爆炸品同车须隔离2
+  - {key: "1.6", rule: separate_2}
+  - {key: "7",   rule: separate_2} # 放射性物质与任何其他大类保持隔离2
